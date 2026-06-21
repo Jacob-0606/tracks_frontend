@@ -53,7 +53,14 @@ export const TrackMap = () => {
                 if (existing) {
                     return prev.map((t) =>
                         t.id === id
-                            ? { ...t, positions: [...t.positions, newPos] }
+                            ? {
+                                  ...t,
+                                  positions: [...t.positions, newPos],
+                                  speed: data.speed,
+                                  altitude: data.altitude,
+                                  heading: data.heading,
+                                  callsign: data.callsign,
+                              }
                             : t
                     )
                 }
@@ -62,9 +69,13 @@ export const TrackMap = () => {
                     ...prev,
                     {
                         id,
-                        label: `Target-IDs: ${id}`,
+                        label: `Target-ID: ${id}`,
                         color: '#ff0000',
                         positions: [newPos],
+                        speed: data.speed,
+                        altitude: data.altitude,
+                        heading: data.heading,
+                        callsign: data.callsign,
                     },
                 ]
             })

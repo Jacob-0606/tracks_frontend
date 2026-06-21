@@ -2,22 +2,23 @@ import { useState, useEffect } from 'react'
 import mqtt from 'mqtt'
 import { Map } from './map_ui.jsx'
 
-
 const ecefToLLA = (x, y, z) => {
-    // Standard WGS84 constants
-    const a = 6378137.0;
-    const f = 1 / 298.257223563;
-    const b = a * (1 - f);
-    const e2 = (a**2 - b**2) / a**2;
-    const ep2 = (a**2 - b**2) / b**2;
+    const a = 6378137.0
+    const f = 1 / 298.257223563
+    const b = a * (1 - f)
+    const e2 = (a ** 2 - b ** 2) / a ** 2
+    const ep2 = (a ** 2 - b ** 2) / b ** 2
 
-    const p = Math.sqrt(x**2 + y**2);
-    const th = Math.atan2(a * z, b * p);
-    const lon = Math.atan2(y, x);
-    const lat = Math.atan2(z + ep2 * b * Math.sin(th)**3, p - e2 * a * Math.cos(th)**3);
+    const p = Math.sqrt(x ** 2 + y ** 2)
+    const th = Math.atan2(a * z, b * p)
+    const lon = Math.atan2(y, x)
+    const lat = Math.atan2(
+        z + ep2 * b * Math.sin(th) ** 3,
+        p - e2 * a * Math.cos(th) ** 3
+    )
 
-    return [lat * (180 / Math.PI), lon * (180 / Math.PI)];
-};
+    return [lat * (180 / Math.PI), lon * (180 / Math.PI)]
+}
 
 export const TrackMap = () => {
     const [tracks, setTracks] = useState([])
@@ -25,47 +26,52 @@ export const TrackMap = () => {
     useEffect(() => {
         const client = mqtt.connect('ws://localhost:8083')
 
-        client.on('connect', () => client.subscribe('tracks'))
+        client.on('connect', () => {
+            client.subscribe('tracks')
+        })
 
         client.on('message', (topic, message) => {
-            const data = JSON.parse(message.toString());
-			
-			if (!data || !data.position_ecef || !Array.isArray(data.position_ecef)) {
-				console.warn("Received incomplete or malformed track data:", data);
-				return; 
-			}
-            
-            // Convert ECEF to Lat/Lon here
+            const data = JSON.parse(message.toString())
+
+            if (!data || !data.position_ecef || !Array.isArray(data.position_ecef)) {
+                console.warn('Received incomplete or malformed track data:', data)
+                return
+            }
+
             const [lat, lng] = ecefToLLA(
-                data.position_ecef[0], 
-                data.position_ecef[1], 
+                data.position_ecef[0],
+                data.position_ecef[1],
                 data.position_ecef[2]
             )
 
-            setTracks(prev => {
-                const id = data.entity_id 
-                const existing = prev.find(t => t.id === id)
-                
-                const newPos = [lat, lng]
+            const newPos = [lat, lng]
+            const id = data.entity_id
+
+            setTracks((prev) => {
+                const existing = prev.find((t) => t.id === id)
 
                 if (existing) {
-                    return prev.map(t => t.id === id ? {
-                        ...t,
-                        positions: [...t.positions.slice(-8), newPos]
-                    } : t)
-                } else {
-                    return [...prev, { 
-                        id: id, 
-                        label: `Target-IDs: ${id}`, 
-                        color: '#ff0000', 
-                        positions: [newPos] 
-                    }]
+                    return prev.map((t) =>
+                        t.id === id
+                            ? { ...t, positions: [...t.positions, newPos] }
+                            : t
+                    )
                 }
+
+                return [
+                    ...prev,
+                    {
+                        id,
+                        label: `Target-IDs: ${id}`,
+                        color: '#ff0000',
+                        positions: [newPos],
+                    },
+                ]
             })
         })
 
         return () => client.end()
     }, [])
 
-    return <Map tracks={tracks}/>
+    return <Map tracks={tracks} />
 }

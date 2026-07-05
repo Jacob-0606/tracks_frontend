@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route, useNavigate } from 'react-router-dom';
 import Navbar from './nav.jsx';
 import {TrackMap} from './map/map_tracks.jsx';
+import {RadarDashboard} from './analysis/range_doppler.jsx';
 
 function AppContent() {
     const navigate = useNavigate();
@@ -11,7 +12,7 @@ function AppContent() {
             <main className="flex-1 min-h-0 relative">
                 <Routes>
                     <Route path="/map" element={<TrackMap />} />
-                    <Route path="/analysis" element={<div>Hello World</div>} />
+                    <Route path="/analysis" element={<RadarDashboard/>} />
                 </Routes>
             </main>
         </div>

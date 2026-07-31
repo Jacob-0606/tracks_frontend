@@ -104,6 +104,10 @@ export const Map = ({ tracks, radar }) => {
                                                     <td style={{ fontWeight: 'bold', padding: '2px 0' }}>Rx Power:</td>
                                                     <td style={{ textAlign: 'right' }}>{tel.receivedPower ? `${tel.receivedPower.toFixed(1)} dBW` : 'N/A'}</td>
                                                 </tr>
+												<tr>
+                                                    <td style={{ fontWeight: 'bold', padding: '2px 0' }}>In View:</td>
+                                                    <td style={{ textAlign: 'right' }}>{tel.in_view ? 'Yes': 'No'}</td>
+                                                </tr>
                                                 <tr>
                                                     <td style={{ fontWeight: 'bold', padding: '2px 0' }}>Heading:</td>
                                                     <td style={{ textAlign: 'right' }}>{track.heading ? `${track.heading.toFixed(1)}°` : '0°'}</td>

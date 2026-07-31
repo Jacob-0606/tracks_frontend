@@ -69,9 +69,9 @@ export const TrackMap = () => {
                 receivedPower: data.received_power_dbw,
                 messageCount: data.message_count,
                 simulatedObjects: data.simulated_objects,
-                angleDeg: data.angle_between_vectors_deg
+                angleDeg: data.angle_between_vectors_deg,
+				in_view: data.in_view_cone
             }
-
             setTracks(prev => {
                 const id = data.entity_id 
                 const existing = prev.find(t => t.id === id)
